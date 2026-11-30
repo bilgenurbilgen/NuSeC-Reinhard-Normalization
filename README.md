@@ -48,6 +48,20 @@ Successfully processed 75 training images and saved the normalized outputs separ
 
 ## Dataset
 
+## Author & Attribution
+
+**Author:** Bilgenur Bilgen
+
+**Project:** NuSeC Reinhard Color Normalization
+
+This project was implemented as an individual educational image processing project.
+
+The implementation, Python code, and project documentation were prepared by the author.
+
+The original NuSeC dataset belongs to its respective creators and is not claimed as original work by the author.
+
+**Year:** 2026
+
 The original NuSeC dataset is not included in this repository. Please refer to its original source and usage terms.
 
 ## Purpose
