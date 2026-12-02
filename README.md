@@ -67,3 +67,36 @@ The original NuSeC dataset is not included in this repository. Please refer to i
 ## Purpose
 
 This project is an image preprocessing exercise focused on histopathology image normalization and Python-based image processing.
+
+## U-Net Nuclei Segmentation
+
+The project was extended with a U-Net baseline to segment nuclei from background in the NuSeC histopathology images.
+
+### Dataset Preparation
+
+- The 75 training images were split into 60 training images and 15 validation images using `random_state=42`.
+- The separate set of 25 test images was reserved for the final evaluation.
+- RGB images were converted to `float32` and scaled to `[0, 1]`.
+- Masks were converted to binary values with `mask > 0`. This supports nuclei-versus-background segmentation; it does not preserve individual nucleus identities.
+- Images and masks were processed at `1024 x 1024` pixels.
+
+### Model and Training
+
+- U-Net input shape: `1024 x 1024 x 3`; output shape: `1024 x 1024 x 1` with a sigmoid activation.
+- The encoder used 8, 16, 32, and 64 filters, with 128 filters in the bottleneck and skip connections in the decoder.
+- The model has 485,817 trainable parameters.
+- Training used Adam (`learning_rate=0.0001`), binary cross-entropy, `batch_size=1`, and up to 10 epochs.
+- Early stopping monitored validation loss and restored the best weights. The lowest validation loss was 0.2635 at epoch 9.
+
+### Results
+
+| Split | Images | Precision | Recall | Global pixel F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Validation | 15 | 0.7260 | 0.6982 | 0.7118 |
+| Test | 25 | 0.7355 | 0.7034 | 0.7191 |
+
+F1 was calculated with a `0.5` threshold by pooling pixel counts across each split. It is not pixel accuracy. The held-out test set was used for final evaluation, not model tuning.
+
+The trained model was saved in Google Drive as `NuSeC_unet_baseline.keras`.
+
+
