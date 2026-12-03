@@ -66,3 +66,6 @@ A U-Net baseline architecture was implemented for nuclei segmentation.
 | Loss Function | Binary Cross-Entropy |
 | Batch Size | 1 |
 |
+
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bilgenurbilgen/NuSeC-Reinhard-Normalization/blob/main/NuSeC_Reinhard_Color_Normalization_and_Segmentation.ipynb)
