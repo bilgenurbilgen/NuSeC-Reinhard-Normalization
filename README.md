@@ -18,9 +18,7 @@ The method adjusts the source image using the mean and standard deviation of the
 
 Formula:
 
-\[
-I_{norm} = \frac{I-\mu_{source}}{\sigma_{source}}\times\sigma_{ref}+\mu_{ref}
-\]
+I_norm = ((I - mean_source) / std_source) * std_reference + mean_reference
 
 ## Tools and Libraries
 
@@ -97,6 +95,6 @@ The project was extended with a U-Net baseline to segment nuclei from background
 
 F1 was calculated with a `0.5` threshold by pooling pixel counts across each split. It is not pixel accuracy. The held-out test set was used for final evaluation, not model tuning.
 
-The trained model was saved in Google Drive as `NuSeC_unet_baseline.keras`.
+
 
 
