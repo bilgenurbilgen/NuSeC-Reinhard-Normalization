@@ -1,4 +1,4 @@
-# NuSeC-Reinhard-Normalization
+# NuSeC-Reinhard-Normalization-and-U-Net-Segmentation
 Reinhard color normalization of NuSeC histopathology images using Python and Google Colab.
 # NuSeC Reinhard Color Normalization
 
