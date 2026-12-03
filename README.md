@@ -1,100 +1,120 @@
-# NuSeC-Reinhard-Normalization-and-U-Net-Segmentation
-Reinhard color normalization of NuSeC histopathology images using Python and Google Colab.
-# NuSeC Reinhard Color Normalization
+NuSeC Reinhard Color Normalization & U-Net Nuclei Segmentation
+An educational image-processing and deep-learning project using Python
+and Google Colab. The project applies Reinhard color normalization
+to NuSeC histopathology images and builds a U-Net baseline for
+binary nuclei segmentation.
 
-## About the Project
+Author: Bilgenur Bilgen
+Year: 2026
+Environment: Google Colab
+Language: Python
+Project Overview
+Histopathology images can show color variation between samples. This
+project applies Reinhard color normalization to align image color
+statistics with a selected reference image. The normalized images are
+then used in a U-Net model to distinguish nuclei pixels from background
+pixels.
 
-This project focuses on applying Reinhard color normalization to 75 histopathology training images from the NuSeC dataset.
+The segmentation task is binary: it identifies nuclei versus
+background. The binary masks do not preserve the identity of individual
+nuclei.
+Methods
+1. Reinhard Color Normalization
+The reference image is 00.tif.tif. Images are converted from RGB to
+the CIE LAB color space. For each image, the source channel means and
+standard deviations are adjusted to match the corresponding statistics
+of the reference image.
 
-The goal is to reduce color distribution differences between images by matching their LAB color statistics to a selected reference image.
+The transformation is:
+I_normalized = ((I - mean_source) / std_source) * std_reference + mean_reference
+The normalization workflow was applied to the 75 training images and the
+25 test images. Normalized outputs were saved separately from the
+original dataset.
+2. Dataset Preparation
+- 75 training images and their corresponding masks were used to
+  prepare the training/validation data.
+- Image and mask filenames were checked for correspondence.
+- All images and masks were processed at 1024 × 1024 pixels.
+- RGB images were converted to float32 and scaled to [0, 1].
+- Masks were converted to binary values using mask > 0.
+- The 75 labeled training images were split into 60 training images
+  and 15 validation images using train_test_split, test_size=0.2,
+  and random_state=42.
+- The separate 25-image test set was kept for final evaluation.
+3. U-Net Model and Training
+A U-Net baseline was implemented with an encoder, a bottleneck, a
+decoder, and skip connections.
+  Setting                             Value
+  Input shape                         1024 × 1024 × 3
 
-## Method
+  Output shape                        1024 × 1024 × 1
 
-**Reinhard Color Normalization**
+  Encoder filters                     8, 16, 32, 64
 
-The normalization process uses the LAB color space and statistical properties of images.
+  Bottleneck filters                  128
 
-The method adjusts the source image using the mean and standard deviation of the reference image.
+  Output activation                   Sigmoid
 
-Formula:
+  Trainable parameters                485,817
 
-I_norm = ((I - mean_source) / std_source) * std_reference + mean_reference
+  Optimizer                           Adam
 
-## Tools and Libraries
+  Learning rate                       0.0001
 
+  Loss function                       Binary cross-entropy
+
+  Batch size                          1
+
+  Maximum epochs                      10
+Early stopping                      Monitor val_loss, patience 3,
+restore best weights
+The model was trained using the 60-image training split and monitored on
+the 15-image validation split. Training ran for 10 epochs. The recorded
+validation loss at epoch 10 was 0.3035.
+Results
+Predictions were thresholded at 0.5. Precision, recall, and F1 were
+calculated by pooling pixel-level true-positive, false-positive, and
+false-negative counts across each split. F1 is not pixel accuracy.
+
+  Split          Images   Precision   Recall   Global pixel F1
+  Validation         15      0.6579   0.7701        0.7096
+Test               25      0.6731   0.7583        0.7132
+
+The validation set was used during model development. The separate test
+set was used for final evaluation, not model tuning.
+Tools and Libraries
 - Python
 - Google Colab
 - NumPy
 - Pillow
 - Matplotlib
-- Scikit-image
+- scikit-image
+- scikit-learn
+- TensorFlow / Keras
+Repository Contents
+- NuSeC_Reinhard_Color_Normalization_and_Segmentation.ipynb ---
+  notebook containing the normalization workflow, dataset preparation,
+  U-Net implementation, training, and evaluation.
+- README.md --- project documentation.
+The original NuSeC dataset and the trained .keras model are not
+included in this repository. The trained model was saved in Google
+Drive as NuSeC_unet_baseline.keras.
+Dataset and Attribution
+The original NuSeC dataset belongs to its respective creators. This
+project does not claim ownership of the dataset or its images. The
+dataset is not redistributed in this repository; users should obtain it
+from its original source and follow the dataset's access and usage
+terms.
 
-## Workflow
-
-1. Prepared the NuSeC training dataset.
-2. Selected `00.tif.tif` as the reference image.
-3. Converted images from RGB to LAB color space.
-4. Calculated reference mean and standard deviation.
-5. Implemented Reinhard normalization in Python.
-6. Applied normalization to 75 training images.
-7. Compared original and normalized images.
-8. Saved the normalized dataset.
-
-## Results
-
-Successfully processed 75 training images and saved the normalized outputs separately.
-
-## Dataset
-
-## Author & Attribution
-
-**Author:** Bilgenur Bilgen
-
-**Project:** NuSeC Reinhard Color Normalization
-
-This project was implemented as an individual educational image processing project.
-
-The implementation, Python code, and project documentation were prepared by the author.
-
-The original NuSeC dataset belongs to its respective creators and is not claimed as original work by the author.
-
-**Year:** 2026
-
-The original NuSeC dataset is not included in this repository. Please refer to its original source and usage terms.
-
-## Purpose
-
-This project is an image preprocessing exercise focused on histopathology image normalization and Python-based image processing.
-
-## U-Net Nuclei Segmentation
-
-The project was extended with a U-Net baseline to segment nuclei from background in the NuSeC histopathology images.
-
-### Dataset Preparation
-
-- The 75 training images were split into 60 training images and 15 validation images using `random_state=42`.
-- The separate set of 25 test images was reserved for the final evaluation.
-- RGB images were converted to `float32` and scaled to `[0, 1]`.
-- Masks were converted to binary values with `mask > 0`. This supports nuclei-versus-background segmentation; it does not preserve individual nucleus identities.
-- Images and masks were processed at `1024 x 1024` pixels.
-
-### Model and Training
-
-- U-Net input shape: `1024 x 1024 x 3`; output shape: `1024 x 1024 x 1` with a sigmoid activation.
-- The encoder used 8, 16, 32, and 64 filters, with 128 filters in the bottleneck and skip connections in the decoder.
-- The model has 485,817 trainable parameters.
-- Training used Adam (`learning_rate=0.0001`), binary cross-entropy, `batch_size=1`, and up to 10 epochs.
-- Early stopping monitored validation loss and restored the best weights. The lowest validation loss was 0.2635 at epoch 9.
-
-### Results
-
-| Split | Images | Precision | Recall | Global pixel F1 |
-| --- | ---: | ---: | ---: | ---: |
-| Validation | 15 | 0.7260 | 0.6982 | 0.7118 |
-| Test | 25 | 0.7355 | 0.7034 | 0.7191 |
-
-F1 was calculated with a `0.5` threshold by pooling pixel counts across each split. It is not pixel accuracy. The held-out test set was used for final evaluation, not model tuning.
-
-
-
-
+The implementation, notebook code, and project documentation were
+prepared by Bilgenur Bilgen as an individual educational project, with
+AI-assisted coding guidance.
+Scope and Limitations
+- This is a baseline educational implementation, not a clinically
+  validated system.
+- The segmentation masks were binarized, so the model predicts nuclei
+  versus background rather than separate instance identities.
+- The reported metrics are pixel-level metrics calculated over each
+  complete split.
+- Results depend on the dataset, preprocessing, split, training setup,
+  and selected threshold.
